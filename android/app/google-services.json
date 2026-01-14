@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "668318060694",
+    "project_id": "task-star-adhd",
+    "storage_bucket": "task-star-adhd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:668318060694:android:a5fc80005c3bdb58d9b2b7",
+        "android_client_info": {
+          "package_name": "com.example.adhd"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB3ES9gzz-iL_7wY4X7XfDT-K-px52XKLw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
