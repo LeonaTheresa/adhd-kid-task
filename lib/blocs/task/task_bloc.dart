@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:adhd/models/task.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'task_event.dart';
 import 'task_state.dart';
@@ -7,7 +9,10 @@ import '../../repositories/task_repository.dart';
 class TaskBloc extends Bloc<TaskEvent, TaskState> {
   final TaskRepository taskRepository;
   StreamSubscription? _taskSubscription;
-
+  //////////////
+  List<Task> _previousTasks = []; // <-- Track previous state
+  //////////////
+  
   TaskBloc({required this.taskRepository}) : super(TaskInitial()) {
     // Handle LoadTasks event
     on<LoadTasks>(_onLoadTasks);

@@ -27,3 +27,4 @@ class ChildProfileUpdated extends ChildEvent {
   @override
   List<Object?> get props => [profile];
 }
+

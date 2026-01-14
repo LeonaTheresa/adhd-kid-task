@@ -108,373 +108,776 @@ class _ChildDashboardViewState extends State<_ChildDashboardView> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<ChildBloc, ChildState>(
-      builder: (context, childState) {
-        return BlocBuilder<TaskBloc, TaskState>(
-          builder: (context, taskState) {
-            int earnedPoints = 0;
-            int totalPoints = 0;
-            String childName = '';
+  // Widget build(BuildContext context) {
+  //   return BlocBuilder<ChildBloc, ChildState>(
+  //     builder: (context, childState) {
+  //       return BlocBuilder<TaskBloc, TaskState>(
+  //         builder: (context, taskState) {
+  //           int earnedPoints = 0;
+  //           int totalPoints = 0;
+  //           String childName = '';
 
-            if (childState is ChildLoaded) {
-              earnedPoints = childState.profile.rewardPoints;
-              childName = childState.profile.name;
+  //           if (childState is ChildLoaded) {
+  //             earnedPoints = childState.profile.rewardPoints;
+  //             childName = childState.profile.name;
+  //           }
+
+  //           if (taskState is TaskLoaded) {
+  //             // Calculate total possible points
+  //             for (var task in taskState.tasks) {
+  //               totalPoints += task.priority.points;
+  //             }
+  //           }
+
+  //           // Calculate percentage
+  //           final percentage = totalPoints > 0 
+  //               ? (earnedPoints / totalPoints * 100).round() 
+  //               : 0;
+
+  //           return WillPopScope(
+  //             onWillPop: () async {
+  //               if (!_isBackButtonEnabled) {
+  //                 ScaffoldMessenger.of(context).showSnackBar(
+  //                   SnackBar(
+  //                     content: Text(
+  //                       '🔒 Back button is locked! Complete tasks to unlock.\n'
+  //                       'Current progress: $percentage% ($earnedPoints/$totalPoints points)',
+  //                       style: const TextStyle(fontSize: 16),
+  //                     ),
+  //                     backgroundColor: Colors.red.shade600,
+  //                     duration: const Duration(seconds: 3),
+  //                   ),
+  //                 );
+  //                 return false;
+  //               }
+  //               return true;
+  //             },
+  //             child: Scaffold(
+  //               appBar: AppBar(
+  //                 title: Text('Hi, $childName! 👋'),
+  //                 backgroundColor: Colors.orange.shade600,
+  //                 foregroundColor: Colors.white,
+  //                 // automaticallyImplyLeading: _isBackButtonEnabled,
+  //                 automaticallyImplyLeading: false,
+  //                 actions: [
+  //                   if (_isBackButtonEnabled && _remainingSeconds > 0)
+  //                     Center(
+  //                       child: Padding(
+  //                         padding: const EdgeInsets.only(right: 16.0),
+  //                         child: Container(
+  //                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+  //                           decoration: BoxDecoration(
+  //                             color: Colors.green,
+  //                             borderRadius: BorderRadius.circular(20),
+  //                           ),
+  //                           child: Row(
+  //                             mainAxisSize: MainAxisSize.min,
+  //                             children: [
+  //                               const Icon(Icons.lock_open, size: 16, color: Colors.white),
+  //                               const SizedBox(width: 4),
+  //                               Text(
+  //                                 _formatTime(_remainingSeconds),
+  //                                 style: const TextStyle(
+  //                                   color: Colors.white,
+  //                                   fontWeight: FontWeight.bold,
+  //                                 ),
+  //                               ),
+  //                             ],
+  //                           ),
+  //                         ),
+  //                       ),
+  //                     ),
+  //                 ],
+  //               ),
+  //               body: Container(
+  //                 decoration: BoxDecoration(
+  //                   gradient: LinearGradient(
+  //                     begin: Alignment.topCenter,
+  //                     end: Alignment.bottomCenter,
+  //                     colors: [
+  //                       Colors.orange.shade100,
+  //                       Colors.yellow.shade100,
+  //                       Colors.pink.shade50,
+  //                     ],
+  //                   ),
+  //                 ),
+  //                 child: Column(
+  //                   children: [
+  //                     // Points Display with Percentage
+  //                     Container(
+  //                       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), //
+  //                       padding: const EdgeInsets.all(20),
+  //                       decoration: BoxDecoration(
+  //                         color: Colors.white,
+  //                         borderRadius: BorderRadius.circular(20),
+  //                         boxShadow: [
+  //                           BoxShadow(
+  //                             color: Colors.black.withOpacity(0.1),
+  //                             blurRadius: 10,
+  //                             offset: const Offset(0, 5),
+  //                           ),
+  //                         ],
+  //                       ),
+  //                       child: Column(
+  //                         children: [
+  //                           Row(
+  //                             mainAxisAlignment: MainAxisAlignment.center,
+  //                             children: [
+  //                               const Icon(Icons.star, color: Colors.amber, size: 32), //
+  //                               const SizedBox(width: 8), //
+  //                               Column(
+  //                                 crossAxisAlignment: CrossAxisAlignment.start,
+  //                                 children: [
+  //                                   const Text(
+  //                                     'Your Points',
+  //                                     style: TextStyle(
+  //                                       fontSize: 14,//
+  //                                       color: Colors.black54,
+  //                                     ),
+  //                                   ),
+  //                                   Row(
+  //                                     children: [
+  //                                       Text(
+  //                                         '$earnedPoints',
+  //                                         style: const TextStyle(
+  //                                           fontSize: 28, //
+  //                                           fontWeight: FontWeight.bold,
+  //                                           color: Colors.orange,
+  //                                         ),
+  //                                       ),
+  //                                       Text(
+  //                                         ' / $totalPoints',
+  //                                         style: TextStyle(
+  //                                           fontSize: 20,
+  //                                           fontWeight: FontWeight.bold,
+  //                                           color: Colors.grey.shade600,
+  //                                         ),
+  //                                       ),
+  //                                     ],
+  //                                   ),
+  //                                 ],
+  //                               ),
+  //                             ],
+  //                           ),
+  //                           const SizedBox(height: 8),//
+  //                           // Progress bar
+  //                           ClipRRect(
+  //                             borderRadius: BorderRadius.circular(10),
+  //                             child: LinearProgressIndicator(
+  //                               value: totalPoints > 0 ? earnedPoints / totalPoints : 0,
+  //                               minHeight: 12,//
+  //                               backgroundColor: Colors.grey.shade300,
+  //                               valueColor: AlwaysStoppedAnimation<Color>(
+  //                                 percentage >= 75 ? Colors.green :
+  //                                 percentage >= 50 ? Colors.blue :
+  //                                 percentage >= 25 ? Colors.orange :
+  //                                 Colors.red,
+  //                               ),
+  //                             ),
+  //                           ),
+  //                           const SizedBox(height: 8),//
+  //                           Text(
+  //                             '$percentage% Complete',
+  //                             style: TextStyle(
+  //                               fontSize: 14,
+  //                               fontWeight: FontWeight.bold,
+  //                               color: Colors.grey.shade700,
+  //                             ),
+  //                           ),
+  //                         ],
+  //                       ),
+  //                     ),
+
+  //                     // Unlock Back Button Section
+  //                     if (!_isBackButtonEnabled && earnedPoints > 0)
+  //                       Container(
+  //                         margin: const EdgeInsets.symmetric(horizontal: 20),
+  //                         child: ElevatedButton.icon(
+  //                           onPressed: () {
+  //                             _enableBackButtonTemporarily(earnedPoints, totalPoints);
+  //                             final unlockTime = _calculateUnlockTime(earnedPoints, totalPoints);
+  //                             ScaffoldMessenger.of(context).showSnackBar(
+  //                               SnackBar(
+  //                                 content: Text(
+  //                                   '🔓 Back button unlocked for ${_formatTime(unlockTime)}!',
+  //                                   style: const TextStyle(fontSize: 8),//
+  //                                 ),
+  //                                 backgroundColor: Colors.green,
+  //                                 duration: const Duration(seconds: 2),
+  //                               ),
+  //                             );
+  //                           },
+  //                           style: ElevatedButton.styleFrom(
+  //                             backgroundColor: Colors.green.shade600,
+  //                             foregroundColor: Colors.white,
+  //                             padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
+  //                             shape: RoundedRectangleBorder(
+  //                               borderRadius: BorderRadius.circular(15),
+  //                             ),
+  //                           ),
+  //                           icon: const Icon(Icons.lock_open, size: 18),//
+  //                           label: Text(
+  //                             'Unlock Back Button ($percentage%)',
+  //                             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),//
+  //                           ),
+  //                         ),
+  //                       ),
+
+  //                     // Back Button Status
+  //                     if (!_isBackButtonEnabled)
+  //                       Container(
+  //                         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), //
+  //                         padding: const EdgeInsets.all(10),//
+  //                         decoration: BoxDecoration(
+  //                           color: Colors.red.shade100,
+  //                           borderRadius: BorderRadius.circular(15),
+  //                           border: Border.all(color: Colors.red.shade300, width: 2),
+  //                         ),
+  //                         child: Row(
+  //                           children: [
+  //                             Icon(Icons.lock, color: Colors.red.shade700),
+  //                             const SizedBox(width: 10),
+  //                             Expanded(
+  //                               child: Text(
+  //                                 'Back button locked by default. Complete tasks to unlock!',
+  //                                 style: TextStyle(
+  //                                   fontSize: 12,//
+  //                                   fontWeight: FontWeight.bold,
+  //                                   color: Colors.red.shade700,
+  //                                 ),
+  //                               ),
+  //                             ),
+  //                           ],
+  //                         ),
+  //                       )
+  //                     else
+  //                       Container(
+  //                         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), //
+  //                         padding: const EdgeInsets.all(12),//
+  //                         decoration: BoxDecoration(
+  //                           color: Colors.green.shade100,
+  //                           borderRadius: BorderRadius.circular(15),
+  //                           border: Border.all(color: Colors.green.shade300, width: 2),
+  //                         ),
+  //                         child: Row(
+  //                           children: [
+  //                             Icon(Icons.lock_open, color: Colors.green.shade700),
+  //                             const SizedBox(width: 10),
+  //                             Expanded(
+  //                               child: Text(
+  //                                 'Back button unlocked for ${_formatTime(_remainingSeconds)}',
+  //                                 style: TextStyle(
+  //                                   fontSize: 14,
+  //                                   fontWeight: FontWeight.bold,
+  //                                   color: Colors.green.shade700,
+  //                                 ),
+  //                               ),
+  //                             ),
+  //                           ],
+  //                         ),
+  //                       ),
+
+  //                     const SizedBox(height: 12),//
+
+  //                     // Task List Header
+  //                     Padding(
+  //                       padding: const EdgeInsets.symmetric(horizontal: 20),
+  //                       child: Row(
+  //                         children: [
+  //                           const Text(
+  //                             'Your Tasks',
+  //                             style: TextStyle(
+  //                               fontSize: 24,
+  //                               fontWeight: FontWeight.bold,
+  //                             ),
+  //                           ),
+  //                           const Spacer(),
+  //                           if (taskState is TaskLoaded)
+  //                             Chip(
+  //                               label: Text('${taskState.tasks.where((t) => !t.isApproved).length} left'),
+  //                               backgroundColor: Colors.orange.shade200,
+  //                             ),
+  //                         ],
+  //                       ),
+  //                     ),
+
+  //                     const SizedBox(height: 10),
+
+  //                     // Task List
+  //                     Expanded(
+  //                       child: BlocBuilder<TaskBloc, TaskState>(
+  //                         builder: (context, state) {
+  //                           if (state is TaskLoading) {
+  //                             return const Center(child: CircularProgressIndicator());
+  //                           }
+
+  //                           if (state is TaskError) {
+  //                             return Center(child: Text('Error: ${state.message}'));
+  //                           }
+
+  //                           if (state is TaskLoaded) {
+  //                             final pendingTasks = state.tasks
+  //                                 .where((task) => !task.isApproved)
+  //                                 .toList();
+
+  //                             if (pendingTasks.isEmpty) {
+  //                               return Center(
+  //                                 child: Column(
+  //                                   mainAxisAlignment: MainAxisAlignment.center,
+  //                                   children: [
+  //                                     Icon(
+  //                                       Icons.celebration,
+  //                                       size: 80,
+  //                                       color: Colors.amber.shade600,
+  //                                     ),
+  //                                     const SizedBox(height: 20),
+  //                                     const Text(
+  //                                       'All done! 🎉',
+  //                                       style: TextStyle(
+  //                                         fontSize: 28,
+  //                                         fontWeight: FontWeight.bold,
+  //                                       ),
+  //                                     ),
+  //                                     const SizedBox(height: 10),
+  //                                     const Text(
+  //                                       'Great job!',
+  //                                       style: TextStyle(
+  //                                         fontSize: 18,
+  //                                         color: Colors.black54,
+  //                                       ),
+  //                                     ),
+  //                                   ],
+  //                                 ),
+  //                               );
+  //                             }
+
+  //                             return ListView.builder(
+  //                               padding: const EdgeInsets.symmetric(horizontal: 20),
+  //                               itemCount: pendingTasks.length,
+  //                               itemBuilder: (context, index) {
+  //                                 final task = pendingTasks[index];
+  //                                 return _ChildTaskCard(task: task);
+  //                               },
+  //                             );
+  //                           }
+
+  //                           return const SizedBox.shrink();
+  //                         },
+  //                       ),
+  //                     ),
+  //                   ],
+  //                 ),
+  //               ),
+  //             ),
+  //           );
+  //         },
+  //       );
+  //     },
+  //   );
+  // }
+////////////////
+@override
+Widget build(BuildContext context) {
+  return BlocBuilder<ChildBloc, ChildState>(
+    builder: (context, childState) {
+      return BlocBuilder<TaskBloc, TaskState>(
+        builder: (context, taskState) {
+          int earnedPoints = 0;
+          int totalPoints = 0;
+          String childName = '';
+          List<Task> pendingTasks = [];
+
+          if (childState is ChildLoaded) {
+            earnedPoints = childState.profile.rewardPoints;
+            childName = childState.profile.name;
+          }
+
+          if (taskState is TaskLoaded) {
+            // Calculate total possible points
+            for (var task in taskState.tasks) {
+              totalPoints += task.priority.points;
             }
 
-            if (taskState is TaskLoaded) {
-              // Calculate total possible points
-              for (var task in taskState.tasks) {
-                totalPoints += task.priority.points;
-              }
+            // Get pending tasks
+            pendingTasks = taskState.tasks.where((task) => !task.isApproved).toList();
+
+            // Auto-unlock back button if no tasks are left
+            if (pendingTasks.isEmpty && !_isBackButtonEnabled) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                setState(() {
+                  _isBackButtonEnabled = true;
+                  _remainingSeconds = 0;
+                });
+              });
             }
+          }
 
-            // Calculate percentage
-            final percentage = totalPoints > 0 
-                ? (earnedPoints / totalPoints * 100).round() 
-                : 0;
+          // Calculate percentage
+          final percentage = totalPoints > 0 
+              ? (earnedPoints / totalPoints * 100).round() 
+              : 0;
 
-            return WillPopScope(
-              onWillPop: () async {
-                if (!_isBackButtonEnabled) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        '🔒 Back button is locked! Complete tasks to unlock.\n'
-                        'Current progress: $percentage% ($earnedPoints/$totalPoints points)',
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                      backgroundColor: Colors.red.shade600,
-                      duration: const Duration(seconds: 3),
+          return WillPopScope(
+            onWillPop: () async {
+              if (!_isBackButtonEnabled) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      '🔒 Back button is locked! Complete tasks to unlock.\n'
+                      'Current progress: $percentage% ($earnedPoints/$totalPoints points)',
+                      style: const TextStyle(fontSize: 16),
                     ),
-                  );
-                  return false;
-                }
-                return true;
-              },
-              child: Scaffold(
-                appBar: AppBar(
-                  title: Text('Hi, $childName! 👋'),
-                  backgroundColor: Colors.orange.shade600,
-                  foregroundColor: Colors.white,
-                  // automaticallyImplyLeading: _isBackButtonEnabled,
-                  automaticallyImplyLeading: false,
-                  actions: [
-                    if (_isBackButtonEnabled && _remainingSeconds > 0)
-                      Center(
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: 16.0),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: Colors.green,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.lock_open, size: 16, color: Colors.white),
-                                const SizedBox(width: 4),
-                                Text(
-                                  _formatTime(_remainingSeconds),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                body: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.orange.shade100,
-                        Colors.yellow.shade100,
-                        Colors.pink.shade50,
-                      ],
-                    ),
+                    backgroundColor: Colors.red.shade600,
+                    duration: const Duration(seconds: 3),
                   ),
-                  child: Column(
-                    children: [
-                      // Points Display with Percentage
-                      Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), //
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 10,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.star, color: Colors.amber, size: 32), //
-                                const SizedBox(width: 8), //
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Your Points',
-                                      style: TextStyle(
-                                        fontSize: 14,//
-                                        color: Colors.black54,
-                                      ),
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '$earnedPoints',
-                                          style: const TextStyle(
-                                            fontSize: 28, //
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.orange,
-                                          ),
-                                        ),
-                                        Text(
-                                          ' / $totalPoints',
-                                          style: TextStyle(
-                                            fontSize: 20,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.grey.shade600,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),//
-                            // Progress bar
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: LinearProgressIndicator(
-                                value: totalPoints > 0 ? earnedPoints / totalPoints : 0,
-                                minHeight: 12,//
-                                backgroundColor: Colors.grey.shade300,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  percentage >= 75 ? Colors.green :
-                                  percentage >= 50 ? Colors.blue :
-                                  percentage >= 25 ? Colors.orange :
-                                  Colors.red,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),//
-                            Text(
-                              '$percentage% Complete',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.grey.shade700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // Unlock Back Button Section
-                      if (!_isBackButtonEnabled && earnedPoints > 0)
-                        Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 20),
-                          child: ElevatedButton.icon(
-                            onPressed: () {
-                              _enableBackButtonTemporarily(earnedPoints, totalPoints);
-                              final unlockTime = _calculateUnlockTime(earnedPoints, totalPoints);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    '🔓 Back button unlocked for ${_formatTime(unlockTime)}!',
-                                    style: const TextStyle(fontSize: 8),//
-                                  ),
-                                  backgroundColor: Colors.green,
-                                  duration: const Duration(seconds: 2),
-                                ),
-                              );
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.green.shade600,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                            ),
-                            icon: const Icon(Icons.lock_open, size: 18),//
-                            label: Text(
-                              'Unlock Back Button ($percentage%)',
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),//
-                            ),
-                          ),
-                        ),
-
-                      // Back Button Status
-                      if (!_isBackButtonEnabled)
-                        Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), //
-                          padding: const EdgeInsets.all(10),//
+                );
+                return false;
+              }
+              return true;
+            },
+            child: Scaffold(
+              appBar: AppBar(
+                title: Text('Hi, $childName! 👋'),
+                backgroundColor: Colors.orange.shade600,
+                foregroundColor: Colors.white,
+                automaticallyImplyLeading: false,
+                actions: [
+                  if (_isBackButtonEnabled && _remainingSeconds > 0)
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 16.0),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                            color: Colors.red.shade100,
-                            borderRadius: BorderRadius.circular(15),
-                            border: Border.all(color: Colors.red.shade300, width: 2),
+                            color: Colors.green,
+                            borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.lock, color: Colors.red.shade700),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  'Back button locked by default. Complete tasks to unlock!',
-                                  style: TextStyle(
-                                    fontSize: 12,//
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.red.shade700,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      else
-                        Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), //
-                          padding: const EdgeInsets.all(12),//
-                          decoration: BoxDecoration(
-                            color: Colors.green.shade100,
-                            borderRadius: BorderRadius.circular(15),
-                            border: Border.all(color: Colors.green.shade300, width: 2),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(Icons.lock_open, color: Colors.green.shade700),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  'Back button unlocked for ${_formatTime(_remainingSeconds)}',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.green.shade700,
-                                  ),
+                              const Icon(Icons.lock_open, size: 16, color: Colors.white),
+                              const SizedBox(width: 4),
+                              Text(
+                                _formatTime(_remainingSeconds),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ],
                           ),
                         ),
-
-                      const SizedBox(height: 12),//
-
-                      // Task List Header
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Row(
-                          children: [
-                            const Text(
-                              'Your Tasks',
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const Spacer(),
-                            if (taskState is TaskLoaded)
-                              Chip(
-                                label: Text('${taskState.tasks.where((t) => !t.isApproved).length} left'),
-                                backgroundColor: Colors.orange.shade200,
-                              ),
-                          ],
-                        ),
                       ),
-
-                      const SizedBox(height: 10),
-
-                      // Task List
-                      Expanded(
-                        child: BlocBuilder<TaskBloc, TaskState>(
-                          builder: (context, state) {
-                            if (state is TaskLoading) {
-                              return const Center(child: CircularProgressIndicator());
-                            }
-
-                            if (state is TaskError) {
-                              return Center(child: Text('Error: ${state.message}'));
-                            }
-
-                            if (state is TaskLoaded) {
-                              final pendingTasks = state.tasks
-                                  .where((task) => !task.isApproved)
-                                  .toList();
-
-                              if (pendingTasks.isEmpty) {
-                                return Center(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
+                    ),
+                ],
+              ),
+              body: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.orange.shade100,
+                      Colors.yellow.shade100,
+                      Colors.pink.shade50,
+                    ],
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    // Points Display with Percentage
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 10,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.star, color: Colors.amber, size: 32),
+                              const SizedBox(width: 8),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Your Points',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                  Row(
                                     children: [
-                                      Icon(
-                                        Icons.celebration,
-                                        size: 80,
-                                        color: Colors.amber.shade600,
-                                      ),
-                                      const SizedBox(height: 20),
-                                      const Text(
-                                        'All done! 🎉',
-                                        style: TextStyle(
+                                      Text(
+                                        '$earnedPoints',
+                                        style: const TextStyle(
                                           fontSize: 28,
                                           fontWeight: FontWeight.bold,
+                                          color: Colors.orange,
                                         ),
                                       ),
-                                      const SizedBox(height: 10),
-                                      const Text(
-                                        'Great job!',
+                                      Text(
+                                        ' / $totalPoints',
                                         style: TextStyle(
-                                          fontSize: 18,
-                                          color: Colors.black54,
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.grey.shade600,
                                         ),
                                       ),
                                     ],
                                   ),
-                                );
-                              }
+                                ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          // Progress bar
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: LinearProgressIndicator(
+                              value: totalPoints > 0 ? earnedPoints / totalPoints : 0,
+                              minHeight: 12,
+                              backgroundColor: Colors.grey.shade300,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                percentage >= 75 ? Colors.green :
+                                percentage >= 50 ? Colors.blue :
+                                percentage >= 25 ? Colors.orange :
+                                Colors.red,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '$percentage% Complete',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.grey.shade700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
 
-                              return ListView.builder(
-                                padding: const EdgeInsets.symmetric(horizontal: 20),
-                                itemCount: pendingTasks.length,
-                                itemBuilder: (context, index) {
-                                  final task = pendingTasks[index];
-                                  return _ChildTaskCard(task: task);
-                                },
+                    // Unlock Back Button Section (only if tasks left)
+                    if (!_isBackButtonEnabled && pendingTasks.isNotEmpty && earnedPoints > 0)
+                      Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 20),
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            _enableBackButtonTemporarily(earnedPoints, totalPoints);
+                            final unlockTime = _calculateUnlockTime(earnedPoints, totalPoints);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  '🔓 Back button unlocked for ${_formatTime(unlockTime)}!',
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                                backgroundColor: Colors.green,
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green.shade600,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                          ),
+                          icon: const Icon(Icons.lock_open, size: 18),
+                          label: Text(
+                            'Unlock Back Button ($percentage%)',
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+
+                    // Back Button Status
+                    // Container(
+                    //   margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    //   padding: const EdgeInsets.all(12),
+                    //   decoration: BoxDecoration(
+                    //     color: _isBackButtonEnabled ? Colors.green.shade100 : Colors.red.shade100,
+                    //     borderRadius: BorderRadius.circular(15),
+                    //     border: Border.all(
+                    //       color: _isBackButtonEnabled ? Colors.green.shade300 : Colors.red.shade300,
+                    //       width: 2,
+                    //     ),
+                    //   ),
+                    //   child: Row(
+                    //     children: [
+                    //       Icon(
+                    //         _isBackButtonEnabled ? Icons.lock_open : Icons.lock,
+                    //         color: _isBackButtonEnabled ? Colors.green.shade700 : Colors.red.shade700,
+                    //       ),
+                    //       const SizedBox(width: 10),
+                    //       Expanded(
+                    //         child: Text(
+                    //           _isBackButtonEnabled
+                    //               ? (_remainingSeconds > 0
+                    //                   ? 'Back button unlocked for ${_formatTime(_remainingSeconds)}'
+                    //                   : 'Back button unlocked')
+                    //               : 'Back button locked by default. Complete tasks to unlock!',
+                    //           style: TextStyle(
+                    //             fontSize: 14,
+                    //             fontWeight: FontWeight.bold,
+                    //             color: _isBackButtonEnabled ? Colors.green.shade700 : Colors.red.shade700,
+                    //           ),
+                    //         ),
+                    //       ),
+                          
+                    //     ],
+                    //   ),
+                      
+                    // ),
+                    // Back Button Status
+_isBackButtonEnabled
+    ? Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.green.shade100,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(
+            color: Colors.green.shade300,
+            width: 2,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.lock_open, color: Colors.green.shade700),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                _remainingSeconds > 0
+                    ? 'Back button unlocked for ${_formatTime(_remainingSeconds)}'
+                    : 'Back button unlocked',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.green.shade700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      )
+    : SizedBox.shrink(),
+
+
+
+
+
+
+                    const SizedBox(height: 12),
+
+                    // Task List Header
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Row(
+                        children: [
+                          const Text(
+                            'Your Tasks',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Spacer(),
+                          if (taskState is TaskLoaded)
+                            Chip(
+                              label: Text('${pendingTasks.length} left'),
+                              backgroundColor: Colors.orange.shade200,
+                            ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    // Task List
+                    Expanded(
+                      child: BlocBuilder<TaskBloc, TaskState>(
+                        builder: (context, state) {
+                          if (state is TaskLoading) {
+                            return const Center(child: CircularProgressIndicator());
+                          }
+
+                          if (state is TaskError) {
+                            return Center(child: Text('Error: ${state.message}'));
+                          }
+
+                          if (state is TaskLoaded) {
+                            if (pendingTasks.isEmpty) {
+                              return Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.celebration,
+                                      size: 80,
+                                      color: Colors.amber.shade600,
+                                    ),
+                                    const SizedBox(height: 20),
+                                    const Text(
+                                      'All done! 🎉',
+                                      style: TextStyle(
+                                        fontSize: 28,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    const Text(
+                                      'Great job!',
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        color: Colors.black54,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               );
                             }
 
-                            return const SizedBox.shrink();
-                          },
-                        ),
+                            return ListView.builder(
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              itemCount: pendingTasks.length,
+                              itemBuilder: (context, index) {
+                                final task = pendingTasks[index];
+                                return _ChildTaskCard(task: task);
+                              },
+                            );
+                          }
+
+                          return const SizedBox.shrink();
+                        },
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            );
-          },
-        );
-      },
-    );
-  }
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+
+  ///////////////////
 }
 
 class _ChildTaskCard extends StatelessWidget {

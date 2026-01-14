@@ -39,4 +39,6 @@ class ChildRepository {
       'rewardPoints': points,
     });
   }
+  
 }
+
