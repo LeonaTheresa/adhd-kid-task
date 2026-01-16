@@ -158,13 +158,30 @@ class _ChildCard extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        subtitle: Row(
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.star, color: Colors.amber, size: 18),
-            const SizedBox(width: 5),
-            Text(
-              '${child.rewardPoints} reward points',
-              style: const TextStyle(fontSize: 16),
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                const Icon(Icons.star, color: Colors.amber, size: 18),
+                const SizedBox(width: 5),
+                Text(
+                  '${child.rewardPoints} reward points',
+                  style: const TextStyle(fontSize: 16),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                const Icon(Icons.account_circle, color: Colors.blue, size: 16),
+                const SizedBox(width: 5),
+                Text(
+                  'ID: ${child.loginId}',
+                  style: TextStyle(fontSize: 14, color: Colors.grey.shade700),
+                ),
+              ],
             ),
           ],
         ),

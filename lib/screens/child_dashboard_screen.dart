@@ -11,6 +11,7 @@ import '../blocs/child/child_state.dart';
 import '../repositories/task_repository.dart';
 import '../repositories/child_repository.dart';
 import '../models/task.dart';
+import '../screens/star_catch_game.dart';
 
 class ChildDashboardScreen extends StatelessWidget {
   final String childId;
@@ -569,6 +570,18 @@ Widget build(BuildContext context) {
                         ),
                       ),
                     ),
+                    /////////////////////
+                    IconButton(
+      icon: const Icon(Icons.videogame_asset, size: 32,),
+      tooltip: 'Play Game',
+      onPressed: () {
+        // TODO: navigate to game screen
+        Navigator.push(context,
+           MaterialPageRoute(builder: (_) => const StarCatchGameScreen()),
+         );
+      },
+    ),
+                    ///////////////////
                 ],
               ),
               body: Container(

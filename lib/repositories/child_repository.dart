@@ -17,12 +17,30 @@ class ChildRepository {
   }
 
   // Create child profile (parent creates this)
-  Future<String> createChild(String name) async {
+  Future<String> createChild(String name, String loginId, String password) async {
     final docRef = await _firestore.collection('children').add({
       'name': name,
+      'loginId': loginId,
+      'password': password,
       'rewardPoints': 0,
     });
     return docRef.id;
+  }
+
+  // Verify child login credentials
+  Future<ChildProfile?> verifyChildLogin(String loginId, String password) async {
+    final querySnapshot = await _firestore
+        .collection('children')
+        .where('loginId', isEqualTo: loginId)
+        .where('password', isEqualTo: password)
+        .limit(1)
+        .get();
+
+    if (querySnapshot.docs.isEmpty) {
+      return null;
+    }
+
+    return ChildProfile.fromFirestore(querySnapshot.docs.first);
   }
 
   // Get all children (for parent to select)

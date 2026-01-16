@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'parent_dashboard_screen.dart';
-import 'child_selection_screen.dart';
+import 'child_login_screen.dart';
 
 class RoleSelectionScreen extends StatelessWidget {
   const RoleSelectionScreen({super.key});
@@ -83,7 +83,7 @@ class RoleSelectionScreen extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const ChildSelectionScreen(),
+                        builder: (context) => const ChildLoginScreen(),
                       ),
                     );
                   },
