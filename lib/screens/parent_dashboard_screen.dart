@@ -1,21 +1,58 @@
 import 'package:flutter/material.dart';
 import '../repositories/child_repository.dart';
+import '../repositories/auth_repository.dart';
 import '../models/child_profile.dart';
 import 'parent_task_management_screen.dart';
 import 'create_child_screen.dart';
+import 'role_selection_screen.dart';
 
 class ParentDashboardScreen extends StatelessWidget {
-  const ParentDashboardScreen({super.key});
+  final String? parentId;
+
+  const ParentDashboardScreen({super.key, this.parentId});
 
   @override
   Widget build(BuildContext context) {
     final childRepository = ChildRepository();
+    final authRepository = AuthRepository();
+    
+    // Use passed parentId or get from auth repository
+    final currentParentId = parentId ?? authRepository.currentParentId;
+
+    if (currentParentId == null) {
+      // Not logged in, redirect to login
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const RoleSelectionScreen()),
+        );
+      });
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Parent Dashboard'),
         backgroundColor: Colors.blue.shade600,
         foregroundColor: Colors.white,
+        actions: [
+          // Logout button
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Logout',
+            onPressed: () {
+              authRepository.signOut();
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const RoleSelectionScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: Container(
         decoration: BoxDecoration(
@@ -28,77 +65,105 @@ class ParentDashboardScreen extends StatelessWidget {
             ],
           ),
         ),
-        child: StreamBuilder<List<ChildProfile>>(
-          stream: childRepository.getAllChildren(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
+        child: FutureBuilder<Map<String, dynamic>?>(
+          future: authRepository.getParentProfile(currentParentId),
+          builder: (context, parentSnapshot) {
+            final parentName = parentSnapshot.data?['name'] ?? 'Parent';
 
-            if (snapshot.hasError) {
-              return Center(child: Text('Error: ${snapshot.error}'));
-            }
+            return StreamBuilder<List<ChildProfile>>(
+              stream: childRepository.getChildrenByParent(currentParentId),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-            final children = snapshot.data ?? [];
+                if (snapshot.hasError) {
+                  return Center(child: Text('Error: ${snapshot.error}'));
+                }
 
-            return Column(
-              children: [
-                const Padding(
-                  padding: EdgeInsets.all(20.0),
-                  child: Text(
-                    'Select a child to manage tasks',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black87,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: children.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.child_care,
-                                size: 80,
-                                color: Colors.grey.shade400,
-                              ),
-                              const SizedBox(height: 20),
-                              const Text(
-                                'No children profiles yet',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  color: Colors.black54,
-                                ),
-                              ),
-                            ],
+                final children = snapshot.data ?? [];
+
+                return Column(
+                  children: [
+                    // Welcome message
+                    Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: Column(
+                        children: [
+                          Text(
+                            'Welcome, $parentName!',
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
                           ),
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          itemCount: children.length,
-                          itemBuilder: (context, index) {
-                            final child = children[index];
-                            return _ChildCard(
-                              child: child,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => ParentTaskManagementScreen(
-                                      childId: child.id,
-                                      childName: child.name,
+                          const SizedBox(height: 5),
+                          const Text(
+                            'Select a child to manage tasks',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: children.isEmpty
+                          ? Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.child_care,
+                                    size: 80,
+                                    color: Colors.grey.shade400,
+                                  ),
+                                  const SizedBox(height: 20),
+                                  const Text(
+                                    'No children profiles yet',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      color: Colors.black54,
                                     ),
                                   ),
+                                  const SizedBox(height: 10),
+                                  const Text(
+                                    'Tap the + button to add a child',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.black38,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : ListView.builder(
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              itemCount: children.length,
+                              itemBuilder: (context, index) {
+                                final child = children[index];
+                                return _ChildCard(
+                                  child: child,
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => ParentTaskManagementScreen(
+                                          childId: child.id,
+                                          childName: child.name,
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 );
                               },
-                            );
-                          },
-                        ),
-                ),
-              ],
+                            ),
+                    ),
+                  ],
+                );
+              },
             );
           },
         ),
@@ -108,7 +173,7 @@ class ParentDashboardScreen extends StatelessWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => const CreateChildScreen(),
+              builder: (context) => CreateChildScreen(parentId: currentParentId),
             ),
           );
         },

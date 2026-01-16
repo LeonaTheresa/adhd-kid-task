@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../repositories/child_repository.dart';
 
 class CreateChildScreen extends StatefulWidget {
-  const CreateChildScreen({super.key});
+  final String parentId;
+
+  const CreateChildScreen({super.key, required this.parentId});
 
   @override
   State<CreateChildScreen> createState() => _CreateChildScreenState();
@@ -31,6 +33,7 @@ class _CreateChildScreenState extends State<CreateChildScreen> {
 
       try {
         await _childRepository.createChild(
+          widget.parentId,
           _nameController.text.trim(),
           _loginIdController.text.trim(),
           _passwordController.text.trim(),
@@ -38,9 +41,10 @@ class _CreateChildScreenState extends State<CreateChildScreen> {
         if (mounted) {
           Navigator.pop(context);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Child profile created!'),
+            SnackBar(
+              content: Text('Child profile created!\nLogin ID: ${_loginIdController.text.trim()}'),
               backgroundColor: Colors.green,
+              duration: const Duration(seconds: 3),
             ),
           );
         }
@@ -48,8 +52,9 @@ class _CreateChildScreenState extends State<CreateChildScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error: $e'),
+              content: Text(e.toString()),
               backgroundColor: Colors.red,
+              duration: const Duration(seconds: 4),
             ),
           );
         }
